@@ -1,4 +1,4 @@
-FROM --platform=$BUILDPLATFORM golang:1.27.4-bookworm@sha256:4fa7c968ba93f1635670522dbb01a2c78150443e1385746924566079f36570ea AS launcher
+FROM --platform=$BUILDPLATFORM golang:1.27.5-bookworm@sha256:d545147393d9f53226bb60624f0f53a6173493c9d3eb456ec800e15b9152036e AS launcher
 ARG TARGETOS
 ARG TARGETARCH
 WORKDIR /src
@@ -28,7 +28,7 @@ ARG SOURCE_REVISION=unknown
 LABEL org.opencontainers.image.source="https://github.com/GuoMonth/dsh-isolated-runtime" \
       org.opencontainers.image.revision=$SOURCE_REVISION \
       io.dsh.isolated.contract.version="dsh-021-single-pvc-v1" \
-      io.dsh.isolated.dsh.version="0.2.2-rc.5"
+      io.dsh.isolated.dsh.version="0.4.0-rc.1"
 ENV HOME=/var/lib/dsh/data/home DSH_HOME=/var/lib/dsh/data/dsh \
     DSH_TELEMETRY_DISABLED=1 XDG_CACHE_HOME=/tmp/.cache \
     NPM_CONFIG_PREFIX=/var/lib/dsh/data/home/.local NPM_CONFIG_CACHE=/tmp/.npm \

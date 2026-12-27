@@ -1,12 +1,12 @@
-# DSH 0.2.2-rc.5 compatibility
+# DSH 0.4.0-rc.1 compatibility
 
 [简体中文](README.zh-CN.md)
 
-The workload installs the official npm release at source [9c2670d](https://github.com/deepseek-ai/deepseek-harness/tree/9c2670d3bce5275e0d1610272958121af87787bb). [baseline.json](baseline.json) records its version, package integrity, transport and data paths; the committed npm lockfile fixes the full closure. The launcher `/version` response and image label carry that pin. The runtime 0.5.0-rc.4 candidate targets this pin. The published runtime 0.5.0-rc.3 and platform 0.12.0-rc.2 pair uses DSH 0.2.2-rc.3.
+The workload installs the official npm release at source [a27af8b](https://github.com/deepseek-ai/deepseek-harness/tree/a27af8b2726eccfcbdbffc1c79b5100248bb81bc). [baseline.json](baseline.json) records its version, package integrity, transport and data paths; the committed npm lockfile fixes the full closure. The launcher `/version` response and image label carry that pin. The runtime 0.5.0 candidate targets this pin. The published runtime 0.5.0-rc.3 and platform 0.12.0-rc.2 pair uses DSH 0.2.2-rc.3.
 
 ## Reuse official capabilities
 
-Follow the upstream [architecture](https://github.com/deepseek-ai/deepseek-harness/blob/9c2670d3bce5275e0d1610272958121af87787bb/docs/architecture.md): supported applications start through profiles, and plugins contribute capabilities through Cordis. Consume published artifacts rather than forking the application or rebuilding its plugin tree here.
+Follow the upstream [architecture](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/architecture.md): supported applications start through profiles, and plugins contribute capabilities through Cordis. Consume published artifacts rather than forking the application or rebuilding its plugin tree here.
 
 | Capability | Choice |
 | --- | --- |
@@ -23,7 +23,7 @@ The launcher retains a narrow cookie adapter: official browser authentication st
 
 ## SDK security updates
 
-All official DSH packages and their source/integrity pin remain at RC5. The workload manifest adds three exact transitive security overrides, reproduced by its npm lockfile: MCP client 2.4.0 ([cross-origin redirect credentials](https://github.com/advisories/GHSA-6prh-2h8m-c8cw)), Undici 8.12.4 ([TLS validation and related fixes](https://github.com/advisories/GHSA-2m5v-pch6-74hx)) and fflate 0.8.3 ([malformed ZIP64 loop](https://github.com/advisories/GHSA-px8p-9vwx-vf98)). This updates dependencies without patching DSH source or reimplementing their protocols. Reassess these overrides when adopting a newer official release.
+All official DSH packages and their source/integrity pin remain at 0.4.0-rc.1. The workload manifest adds four exact transitive security overrides, reproduced by its npm lockfile: MCP client 2.4.0 ([cross-origin redirect credentials](https://github.com/advisories/GHSA-6prh-2h8m-c8cw)), MCP server 2.4.0 ([shared transport, validation memory and audience checks](https://github.com/advisories/GHSA-jm63-cq47-j5jp)), fflate 0.8.4 ([malformed ZIP64 loop](https://github.com/advisories/GHSA-px8p-9vwx-vf98)) and tar 8.2.2 ([path reservation and extraction fixes](https://github.com/advisories/GHSA-7c32-79xj-j3jp)). DSH 0.4.0-rc.1 already ships Undici 8.12.4, so the earlier Undici override is dropped. This updates dependencies without patching DSH source or reimplementing their protocols. Reassess these overrides when adopting a newer official release.
 
 `make security` audits both Node closures and Go application/test dependencies; network/database errors fail the gate. The native gate checks every nested SDK copy against the security pins, then runs same-origin MCP RPC and a real two-origin redirect rejection fixture with synthetic headers. Browser and volume checks validate this modified workload closure separately from upstream package identity.
 
