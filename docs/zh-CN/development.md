@@ -2,7 +2,7 @@
 
 [English](../en/development.md) · [指南](index.md)
 
-使用 Go 1.27.4 和 Node 24.22.3 及以上的 24.x 版本，或 26.13.1 及以上版本。[.node-version](../../.node-version) 固定开发用 Node。Corepack 读取根 [package.json](../../package.json) 的 `packageManager)。[pnpm 锁文件](../../pnpm-lock.yaml) 固定工具链。`go.mod` 为 Make、CI 和构建镜像选择 Go 版本。工作负载构建按摘要固定两个工具链镜像。
+使用 Go 1.27.5 和 Node 24.22.3 及以上的 24.x 版本，或 26.13.1 及以上版本。[.node-version](../../.node-version) 固定开发用 Node。Corepack 读取根 [package.json](../../package.json) 的 `packageManager)。[pnpm 锁文件](../../pnpm-lock.yaml) 固定工具链。`go.mod` 为 Make、CI 和构建镜像选择 Go 版本。工作负载构建按摘要固定两个工具链镜像。
 
 ```sh
 pnpm install --frozen-lockfile
@@ -39,7 +39,7 @@ Go 的线协议数据使用具体结构体，阻塞操作传递 context，返回
 
 launcher 和命令测试在清理完成后同时运行 goleak 与 Go 1.27 原生 `goroutineleak` profile。原生 profile 主动触发检测 GC，发现不可达且永久阻塞的 goroutine；goleak 也检查仍由全局变量持有的遗留 goroutine。子进程负向控制证明两种检测都会拒绝泄漏。race 检查覆盖实际执行路径，不能证明所有调度组合。profile 保留在测试诊断中，工作负载不开放 pprof HTTP 端口。
 
-Connector 固定 Zod 4.6.7，x/net 升至 0.62.0。goleak 1.3.0 已是当前正式 tag；WebSocket 探针保留更晚的 Gorilla pseudo-version，不降回较老的 latest tag。依赖评审同时参考模块更新和漏洞报告，全部官方 DSH 包仍保持精确 RC 版本针；仅为三个传递 SDK 固定安全版本，依据见 [compat/dsh](../../compat/dsh/README.zh-CN.md)。
+Connector 固定 Zod 4.6.7，x/net 升至 0.64.0。goleak 1.3.0 已是当前正式 tag；WebSocket 探针保留更晚的 Gorilla pseudo-version，不降回较老的 latest tag。依赖评审同时参考模块更新和漏洞报告，全部官方 DSH 包仍保持精确 RC 版本针；仅为四个传递 SDK 固定安全版本，依据见 [compat/dsh](../../compat/dsh/README.zh-CN.md)。
 
 真实 Kubernetes 生命周期、卷和网络检查使用 [test/environment](../../test/environment/README.md)。浏览器和上游包 smoke 使用 [test/rc2](../../test/rc2/README.md)；[compat/dsh](../../compat/dsh/README.md) 说明精确 DSH 基线与原生设置行为。使用一次性 fixture，同一集群仅一个写入负责人。模型/工具授权、OIDC 和双用户验收使用[平台](https://github.com/GuoMonth/dsh-multi-tenant) harness。
 

@@ -2,7 +2,7 @@
 
 [简体中文](../zh-CN/development.md) · [Guides](index.md)
 
-Use Go 1.27.4 and Node 24.22.3 or later within 24.x, or Node 26.13.1 or later. [.node-version](../../.node-version) pins the development Node version. Corepack uses `packageManager` in the root [package.json](../../package.json). The [pnpm lockfile](../../pnpm-lock.yaml) fixes the tooling. `go.mod` selects the Go version for Make, CI and the builder. The workload image pins both toolchain images by digest.
+Use Go 1.27.5 and Node 24.22.3 or later within 24.x, or Node 26.13.1 or later. [.node-version](../../.node-version) pins the development Node version. Corepack uses `packageManager` in the root [package.json](../../package.json). The [pnpm lockfile](../../pnpm-lock.yaml) fixes the tooling. `go.mod` selects the Go version for Make, CI and the builder. The workload image pins both toolchain images by digest.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -39,7 +39,7 @@ Use the official `go fix -diff ./...` to review applicable modernizations; `erro
 
 Launcher and command tests run both goleak and Go 1.27's native `goroutineleak` profile after test cleanup. The native profile triggers its own detection GC and catches unreachable permanently blocked goroutines; goleak also catches goroutines still reachable through globals. Subprocess negative controls prove both detectors reject leaks. Race checks cover executed paths, not every possible interleaving. Profiles stay in test diagnostics; the workload exposes no pprof HTTP endpoint.
 
-The Connector pins Zod 4.6.7; x/net is updated to 0.62.0. goleak 1.3.0 is its current tagged release. The WebSocket probe retains its newer Gorilla pseudo-version rather than downgrading to the older latest tag. Dependency review uses module updates and vulnerability reports; all official DSH packages retain their exact RC pin; three reviewed transitive SDK overrides close known advisories, as documented in [compat/dsh](../../compat/dsh/README.md).
+The Connector pins Zod 4.6.7; x/net is updated to 0.64.0. goleak 1.3.0 is its current tagged release. The WebSocket probe retains its newer Gorilla pseudo-version rather than downgrading to the older latest tag. Dependency review uses module updates and vulnerability reports; all official DSH packages retain their exact RC pin; four reviewed transitive SDK overrides close known advisories, as documented in [compat/dsh](../../compat/dsh/README.md).
 
 Real Kubernetes lifecycle/volume/network checks use [test/environment](../../test/environment/README.md). Browser and upstream package smoke use [test/rc2](../../test/rc2/README.md); [compat/dsh](../../compat/dsh/README.md) describes the exact DSH baseline and native settings behavior. Use disposable fixtures and one cluster write owner. Model/tool authorization, OIDC and two-user acceptance use the [platform](https://github.com/GuoMonth/dsh-multi-tenant) harness.
 

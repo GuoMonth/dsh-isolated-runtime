@@ -30,8 +30,8 @@ func TestBaselineIsExactAndComplete(t *testing.T) {
 		t.Fatal("baseline schema drift")
 	}
 	const (
-		wantVersion = "0.2.2-rc.5"
-		wantCommit  = "9c2670d3bce5275e0d1610272958121af87787bb"
+		wantVersion = "0.4.0-rc.1"
+		wantCommit  = "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
 	)
 	if baseline.Source.Version != wantVersion || baseline.Source.Commit != wantCommit || Version() != wantVersion || Commit() != wantCommit {
 		t.Fatal("DSH source pin drift")
@@ -95,8 +95,9 @@ func TestBaselineIsExactAndComplete(t *testing.T) {
 	}
 	wantOverrides := map[string]string{
 		"@modelcontextprotocol/client": "2.4.0",
-		"fflate":                       "0.8.3",
-		"undici":                       "8.12.4",
+		"@modelcontextprotocol/server": "2.4.0",
+		"fflate":                       "0.8.4",
+		"tar":                          "8.2.2",
 	}
 	if !maps.Equal(manifest.Overrides, wantOverrides) {
 		t.Fatal("only the reviewed SDK security overrides are allowed")
@@ -113,10 +114,9 @@ func TestBaselineIsExactAndComplete(t *testing.T) {
 	}
 	wantScripts := map[string]bool{
 		"@deepseek-ai/dsh-subprocess-local@" + wantVersion: true,
-		"@google/genai@2.32.0":                             false,
-		"koffi@3.1.1":                                      true,
-		"node-pty@1.2.0-beta.15":                           true,
-		"protobufjs@7.6.6":                                 false,
+		"koffi@3.1.1":            true,
+		"node-pty@1.2.0-beta.15": true,
+		"protobufjs@7.6.6":       false,
 	}
 	if !maps.Equal(manifest.AllowScripts, wantScripts) || !maps.Equal(lockedScripts, wantScripts) {
 		t.Fatal("allowScripts must match the reviewed install scripts in the lockfile")
