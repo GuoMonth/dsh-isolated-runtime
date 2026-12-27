@@ -44,7 +44,7 @@ const hop = new Set([
 function clean(input: IncomingMessage['headers']): OutgoingHttpHeaders {
   const removed = new Set([
     ...hop,
-    ...String(input.connection ?? '')
+    ...(input.connection ?? '')
       .split(',')
       .map(x => x.trim().toLowerCase()),
   ])
@@ -116,7 +116,9 @@ function boundHandshake(request: ClientRequest, limits: HandshakeTimeouts) {
       limits.connectMs,
     )
     connected.unref()
-    socket.once('connect', () => clearTimeout(connected))
+    socket.once('connect', () => {
+      clearTimeout(connected)
+    })
   })
   request.once('finish', () => {
     if (completed) return
@@ -174,16 +176,14 @@ export function connector(
       )
     const address = await resolve()
     context.signal.throwIfAborted()
-    const headers = clean(request.headers)
-    for (const name of Object.keys(headers)) {
-      if (
-        ['cookie', 'authorization', 'host', 'origin', 'forwarded'].includes(
-          name,
-        ) ||
-        name.startsWith('x-')
-      )
-        delete headers[name]
-    }
+    const headers: OutgoingHttpHeaders = Object.fromEntries(
+      Object.entries(clean(request.headers)).filter(
+        ([name]) =>
+          !['cookie', 'authorization', 'host', 'origin', 'forwarded'].includes(
+            name,
+          ) && !name.startsWith('x-'),
+      ),
+    )
     headers.host = external.host
     if (request.headers.origin) headers.origin = origin
     const cookies = nativeCookies(request.headers.cookie)
