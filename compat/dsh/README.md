@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md)
 
-The workload installs the official npm release at source [a27af8b](https://github.com/deepseek-ai/deepseek-harness/tree/a27af8b2726eccfcbdbffc1c79b5100248bb81bc). [baseline.json](baseline.json) records its version, package integrity, transport and data paths; the committed npm lockfile fixes the full closure. The launcher `/version` response and image label carry that pin. The runtime 0.5.0 candidate targets this pin. The published runtime 0.5.0-rc.3 and platform 0.12.0-rc.2 pair uses DSH 0.2.2-rc.3.
+The workload installs the official npm release at source [a27af8b](https://github.com/deepseek-ai/deepseek-harness/tree/a27af8b2726eccfcbdbffc1c79b5100248bb81bc). [baseline.json](baseline.json) records its version, package integrity, transport and data paths; the committed npm lockfile fixes the full closure. The launcher `/version` response and image label carry that pin. The runtime 0.6.0-rc.1 candidate targets this pin. The published runtime 0.5.0-rc.3 and platform 0.12.0-rc.2 pair uses DSH 0.2.2-rc.3.
 
 ## Reuse official capabilities
 
