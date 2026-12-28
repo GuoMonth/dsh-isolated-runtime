@@ -37,6 +37,12 @@ void test('cannot move an identical unsafe parameter to a different owner', () =
   const first = 'function first(value: any) { return value }'
   const second = first.replace('first', 'second')
   assert.notDeepEqual(fingerprint(diagnostic(first), first), fingerprint(diagnostic(second), second))
+  const propA = 'interface First { value: any }'
+  const propB = 'interface Second { value: any }'
+  assert.notDeepEqual(fingerprint(diagnostic(propA), propA), fingerprint(diagnostic(propB), propB))
+  const add = 'const first: any = a + b\n'
+  const sub = 'const first: any = a - b\n'
+  assert.notDeepEqual(fingerprint(diagnostic(add), add), fingerprint(diagnostic(sub), sub))
 })
 
 void test('style and infrastructure errors cannot be hidden by the TypeScript baseline', () => {
