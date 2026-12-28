@@ -1,29 +1,4 @@
 {
   "version": 1,
-  "entries": [
-    {
-      "file": "packages/environment-connector/src/api.ts",
-      "code": "typescript(no-confusing-void-expression)",
-      "hash": "0b3a338c0fbf9996e98c5fcf4a5d4aaaa139edabac5bef51386743809e7c758a",
-      "count": 1
-    },
-    {
-      "file": "packages/environment-connector/src/proxy.ts",
-      "code": "typescript(no-confusing-void-expression)",
-      "hash": "367c804023a9a6f8de1d1a6a66c531a05d9fe77d5b563928c591c57086e649a0",
-      "count": 1
-    },
-    {
-      "file": "packages/environment-connector/src/proxy.ts",
-      "code": "typescript(no-dynamic-delete)",
-      "hash": "0222314ab11e68e8f1e6e1628d9415406592c611fc4008ab124b2bef23fc6b99",
-      "count": 1
-    },
-    {
-      "file": "packages/environment-connector/src/proxy.ts",
-      "code": "typescript(no-unnecessary-type-conversion)",
-      "hash": "a9cf10bec580cfff6aa3f7e58fc6dcdcf4fd39eaa6908890a2ec13f2c3a583e6",
-      "count": 1
-    }
-  ]
+  "entries": []
 }

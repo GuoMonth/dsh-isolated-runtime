@@ -90,8 +90,10 @@ export class API {
             })
             res.on('error', (cause) => { reject(new APIError(0, submitted, { cause })) })
             res.on('end', () => {
-              if ((res.statusCode ?? 500) >= 300)
-                return reject(new APIError(res.statusCode ?? 0, submitted))
+              if ((res.statusCode ?? 500) >= 300) {
+                reject(new APIError(res.statusCode ?? 0, submitted))
+                return
+              }
               try {
                 const value: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks)))
                 resolve(decode ? decode(value) : parseResource(value))
