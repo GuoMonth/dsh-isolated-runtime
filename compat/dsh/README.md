@@ -34,6 +34,6 @@ make verify
 make verify-dsh
 ```
 
-The native gate consumes the committed npm closure and starts the real web profile without model calls. PR CI runs it on Node 24.22.3 and 26.13.1 when DSH integration inputs change. The Go probe verifies Session RPC, WebSocket snapshots, export and recovery across a launcher restart. Extended browser checks use [test/rc2](../../test/rc2/README.md); Linux workload checks use [test/environment](../../test/environment/README.md). Platform authorization and real provider acceptance have separate harnesses.
+The native gate consumes the committed npm closure and starts the real web profile without model calls. Local Linux verification runs it before release or when DSH integration inputs change. The Go probe verifies Session RPC, WebSocket snapshots, export and recovery across a launcher restart. Extended browser checks use [test/rc2](../../test/rc2/README.md); Linux workload checks use [test/environment](../../test/environment/README.md). Platform authorization and real provider acceptance have separate harnesses.
 
 Fresh installation and same-version restart are distinct from old-data migration. Keep upstream Session generations and storage unchanged; this candidate does not establish an in-place upgrade or downgrade path. A successful SIGTERM exit is not a durable flush acknowledgement. The [runtime contract](../../docs/en/contract.md) retains those boundaries.

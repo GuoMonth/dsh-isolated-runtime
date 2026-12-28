@@ -19,7 +19,7 @@ TypeScript 和 JavaScript 使用两空格、单引号、无语句末尾分号，
 
 `pnpm lint` 执行官方严格 TypeScript 规则。[lint-baseline.json](../../hack/lint-baseline.json) 按文件、规则、所属语句和声明及出现次数冻结存量诊断；新增或迁移诊断会失败。`pnpm lint --prune` 只能删除已解决的例外；PR CI 对照受信任的基线提交，拒绝扩大例外。本地 lint 前先获取 `origin/main`；`LINT_BASE_REF` 可以指定受信任的基线 SHA。`pnpm lint:raw` 同时展示未解决的债务，`pnpm test:tooling` 验证门禁的拒绝路径。
 
-`make verify` 执行源码、格式和严格类型检查，构建 Go 与 Connector，运行 race 和 Connector 测试、`go vet`、文档检查和安全扫描。CI 在 Node 24.22.3 和 26.13.1 上运行完整门禁，并检查工作流语法。DSH 集成输入变化时，两条任务还会运行 `make verify-dsh`，安装精确 npm 依赖，并用开启竞态检测的 Go 测试验证 launcher 传输，以及 Session 的创建、流式订阅、导出和重启恢复。集群与发布流程保持手动执行。
+`make verify` 执行源码、格式和严格类型检查，构建 Go 与 Connector，运行 race 和 Connector 测试、`go vet`、文档检查和安全扫描。本地 `lefthook` 钩子（`pre-commit` 空白与暂存区 Oxlint、`pre-push` 快速门禁）通过 `pnpm install` 自动安装。PR CI 在 Node 24.22.3 上执行源码规范、格式、lint、类型检查、Connector 测试与 `go test ./...` 快速门禁。本地 Linux 负责完整 `make verify`、`make verify-dsh`（安装精确 npm 依赖，并用开启竞态检测的 Go 测试验证 launcher 传输、`--public-url` 广播以及 Session 的创建、流式订阅、导出和重启恢复）、Docker 与集群检查。发布流程保持手动执行。
 
 `make docs-check` 检查路径、锚点、双语配对以及命令和版本一致性。跨仓链接检查使用 `DSH_PLATFORM_DOCS` 和 `DSH_RUNTIME_DOCS` 指定配套 checkout。技术 harness 的 README 使用英文，公开指南提供双语。
 
