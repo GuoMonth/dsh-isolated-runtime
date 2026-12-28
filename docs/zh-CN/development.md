@@ -33,7 +33,7 @@ TypeScript 和 JavaScript 使用两空格、单引号、无语句末尾分号，
 
 launcher 回收子进程、关闭代理传输并负责已接管连接。管理端口在启动子进程前完成绑定，每条退出路径均等待两个服务及子进程清理完成。`os/exec` 负责输出复制，输出读完后才公布进程结束；`Cmd.WaitDelay` 限制子进程退出后继承管道的等待时间。强制 SIGKILL 不算成功停止环境。
 
-Go 的线协议数据使用具体结构体，阻塞操作传递 context，返回错误时添加操作上下文。每个 goroutine 都需要明确的退出和等待路径。Node 工程脚本使用根目录严格 `tsconfig.json` 和固定版本的 Oxlint。
+Go 的线协议数据使用具体结构体，阻塞操作传递 context，返回错误时添加操作上下文。每个 goroutine 都需要明确的退出和等待路径。TypeScript 构建、类型检查与 Node 工程脚本使用 TypeScript 7.1.2（lint 工具链使用原生 `typescript/sync` 与 `typescript/ast`）、严格 `tsconfig.json` 和固定版本的 Oxlint。
 
 使用官方 `go fix -diff ./...` 审核适用的现代化改写；`errors.AsType`、`strings.SplitSeq`、原子类型和 `WaitGroup.Go` 明确表达意图。连接排空测试使用 `testing/synctest` 虚拟时钟，避免靠睡眠猜测调度顺序。选择新 API 时保持 JSON 线协议语义。
 

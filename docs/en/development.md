@@ -33,7 +33,7 @@ New Services can have owned EndpointSlices with null endpoints and ports. Preser
 
 The launcher reaps its child, closes proxy transports and owns hijacked connections. Management binds before the child starts, and every exit path joins both servers and child cleanup. `os/exec` owns output copying; output is drained before process completion is published, and `Cmd.WaitDelay` bounds inherited pipes after child exit. Forced SIGKILL is not a successful environment stop.
 
-Keep Go wire data in concrete structs, pass context through blocking work and wrap returned errors with their operation. Each goroutine needs a clear stop and join point. Node engineering scripts use the root strict `tsconfig.json` and version-pinned Oxlint.
+Keep Go wire data in concrete structs, pass context through blocking work and wrap returned errors with their operation. Each goroutine needs a clear stop and join point. TypeScript builds, typechecks and Node engineering scripts use TypeScript 7.1.2 (`typescript/sync` and `typescript/ast` in lint tooling), strict `tsconfig.json` and version-pinned Oxlint.
 
 Use the official `go fix -diff ./...` to review applicable modernizations; `errors.AsType`, `strings.SplitSeq`, typed atomics and `WaitGroup.Go` keep intent explicit. Connection-drain tests use `testing/synctest` and its virtual clock instead of scheduling sleeps. Preserve JSON wire semantics when choosing a newer API.
 
