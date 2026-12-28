@@ -5,3 +5,5 @@ engineStrict: true
 minimumReleaseAge: 1440
 allowBuilds:
   esbuild: false
+  # Installs git hooks defined in lefthook.yml for local development.
+  lefthook: true

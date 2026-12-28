@@ -31,7 +31,7 @@ const (
 )
 
 var (
-	readyURLPattern = regexp.MustCompile(`dsh web: (http://[^\s)]+)`)
+	readyURLPattern = regexp.MustCompile(`dsh web: (https?://[^\s)]+)`)
 	tokenPattern    = regexp.MustCompile(`([?&]token=)[^\s)]+`)
 	tokenValue      = regexp.MustCompile(`^[A-Za-z0-9_-]{43}$`)
 )
@@ -45,6 +45,11 @@ type Config struct {
 	WorkingDir      string
 	Environment     []string
 	PublicAuthority string
+	// PublicURL optionally advertises the browser-facing root URL via
+	// `dsh web --public-url`. Because DSH prints that advertised URL instead of
+	// its loopback bind address, setting PublicURL requires a non-zero BackendPort.
+	PublicURL       string
+	BackendPort     int
 	ListenAddress   string
 	ReadyTimeout    time.Duration
 	ShutdownTimeout time.Duration
@@ -94,6 +99,20 @@ func StartContext(ctx context.Context, cfg Config) (*Instance, error) {
 	if err := validateAuthority(cfg.PublicAuthority); err != nil {
 		return nil, err
 	}
+	if cfg.BackendPort < 0 || cfg.BackendPort > 65535 {
+		return nil, fmt.Errorf("launcher: invalid backend port %d", cfg.BackendPort)
+	}
+	var publicURL *url.URL
+	if strings.TrimSpace(cfg.PublicURL) != "" {
+		if cfg.BackendPort == 0 {
+			return nil, errors.New("launcher: public URL requires a non-zero backend port")
+		}
+		var err error
+		publicURL, err = normalizePublicURL(cfg.PublicURL, cfg.PublicAuthority)
+		if err != nil {
+			return nil, err
+		}
+	}
 	if cfg.ListenAddress == "" {
 		cfg.ListenAddress = "127.0.0.1:0"
 	}
@@ -115,7 +134,11 @@ func StartContext(ctx context.Context, cfg Config) (*Instance, error) {
 		}
 		args = append(args, "--patch", patch)
 	}
-	args = append(args, "--no-open", "--port", "0", "--trusted-host", cfg.PublicAuthority)
+	args = append(args, "--no-open", "--port", strconv.Itoa(cfg.BackendPort))
+	if publicURL != nil {
+		args = append(args, "--public-url", publicURL.String())
+	}
+	args = append(args, "--trusted-host", cfg.PublicAuthority)
 	cmd := exec.Command(cfg.DSHCommand[0], args...)
 	cmd.Dir = cfg.WorkingDir
 	if cfg.Environment != nil {
@@ -148,7 +171,7 @@ func StartContext(ctx context.Context, cfg Config) (*Instance, error) {
 		for scanner.Scan() {
 			line := scanner.Text()
 			if match := readyURLPattern.FindStringSubmatch(line); len(match) == 2 {
-				if observed, parseErr := parseReadyURL(match[1]); parseErr == nil {
+				if observed, parseErr := parseReadyURL(match[1], publicURL, cfg.BackendPort); parseErr == nil {
 					readyOnce.Do(func() { ready <- observed })
 				}
 			}
@@ -474,15 +497,28 @@ func validateAuthority(authority string) error {
 	return nil
 }
 
-func parseReadyURL(raw string) (readiness, error) {
-	parsed, err := url.Parse(raw)
-	if err != nil || parsed.Scheme != "http" || parsed.User != nil || parsed.Path != "/" || parsed.RawPath != "" || parsed.Fragment != "" {
-		return readiness{}, errors.New("launcher: DSH announced an invalid loopback URL")
+func normalizePublicURL(raw, authority string) (*url.URL, error) {
+	if raw != strings.TrimSpace(raw) {
+		return nil, fmt.Errorf("launcher: invalid public URL %q", raw)
 	}
-	host, port, err := net.SplitHostPort(parsed.Host)
-	portNumber, portErr := strconv.Atoi(port)
-	if err != nil || portErr != nil || host != "127.0.0.1" || portNumber < 1 || portNumber > 65535 {
-		return readiness{}, errors.New("launcher: DSH announced an invalid loopback URL")
+	parsed, err := url.Parse(raw)
+	if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") ||
+		parsed.User != nil || parsed.Host != authority ||
+		parsed.RawQuery != "" || parsed.Fragment != "" || parsed.RawPath != "" {
+		return nil, fmt.Errorf("launcher: invalid public URL %q for authority %q", raw, authority)
+	}
+	if parsed.Path == "" {
+		parsed.Path = "/"
+	} else if !strings.HasSuffix(parsed.Path, "/") {
+		parsed.Path += "/"
+	}
+	return parsed, nil
+}
+
+func parseReadyURL(raw string, expectedPublicURL *url.URL, backendPort int) (readiness, error) {
+	parsed, err := url.Parse(raw)
+	if err != nil || parsed.User != nil || parsed.RawPath != "" || parsed.Fragment != "" {
+		return readiness{}, errors.New("launcher: DSH announced an invalid readiness URL")
 	}
 	query := parsed.Query()
 	tokens := query["token"]
@@ -490,6 +526,33 @@ func parseReadyURL(raw string) (readiness, error) {
 		return readiness{}, errors.New("launcher: DSH announced an invalid launch token")
 	}
 	token := tokens[0]
+	if expectedPublicURL != nil {
+		if parsed.Scheme != expectedPublicURL.Scheme || parsed.Host != expectedPublicURL.Host || parsed.Path != expectedPublicURL.Path {
+			return readiness{}, errors.New("launcher: DSH announced an unexpected public URL")
+		}
+		if backendPort < 1 || backendPort > 65535 {
+			return readiness{}, errors.New("launcher: invalid backend port")
+		}
+		return readiness{
+			target: &url.URL{
+				Scheme: "http",
+				Host:   net.JoinHostPort("127.0.0.1", strconv.Itoa(backendPort)),
+				Path:   "/",
+			},
+			token: token,
+		}, nil
+	}
+	if parsed.Scheme != "http" || parsed.Path != "/" {
+		return readiness{}, errors.New("launcher: DSH announced an invalid loopback URL")
+	}
+	host, port, err := net.SplitHostPort(parsed.Host)
+	portNumber, portErr := strconv.Atoi(port)
+	if err != nil || portErr != nil || host != "127.0.0.1" || portNumber < 1 || portNumber > 65535 {
+		return readiness{}, errors.New("launcher: DSH announced an invalid loopback URL")
+	}
+	if backendPort != 0 && portNumber != backendPort {
+		return readiness{}, errors.New("launcher: DSH announced an unexpected loopback port")
+	}
 	parsed.RawQuery = ""
 	return readiness{target: parsed, token: token}, nil
 }

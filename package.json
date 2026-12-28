@@ -15,11 +15,13 @@
     "fmt:check": "oxlint --config .oxlintrc.format.json --deny-warnings",
     "lint": "node hack/lint.ts",
     "lint:raw": "oxlint --format json",
-    "test:tooling": "node --test hack/lint.test.ts"
+    "test:tooling": "node --test hack/lint.test.ts",
+    "prepare": "node hack/install-lefthook.mjs"
   },
   "devDependencies": {
     "@stylistic/eslint-plugin": "5.10.0",
     "@types/node": "22.20.1",
+    "lefthook": "2.1.12",
     "oxlint": "1.81.0",
     "oxlint-tsgolint": "7.0.2001",
     "tsx": "4.23.13",

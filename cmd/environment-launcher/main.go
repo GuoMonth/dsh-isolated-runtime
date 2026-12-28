@@ -20,9 +20,10 @@ import (
 )
 
 const (
-	readyTimeout    = 90 * time.Second
-	drainTimeout    = 5 * time.Second
-	shutdownTimeout = 20 * time.Second
+	defaultDSHBackendPort = 3080
+	readyTimeout          = 90 * time.Second
+	drainTimeout          = 5 * time.Second
+	shutdownTimeout       = 20 * time.Second
 )
 
 func main() {
@@ -57,6 +58,8 @@ func run() error {
 		WorkingDir:      "/var/lib/dsh/data/workspace",
 		Environment:     os.Environ(),
 		PublicAuthority: authority,
+		PublicURL:       "https://" + authority + "/",
+		BackendPort:     defaultDSHBackendPort,
 		ListenAddress:   ":8080",
 		ReadyTimeout:    readyTimeout,
 		ShutdownTimeout: shutdownTimeout,

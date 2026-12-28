@@ -216,7 +216,7 @@ func TestNormalizeDSHBrowserCookie(t *testing.T) {
 
 func TestReadyURLMustBeLoopbackAndCarryOneToken(t *testing.T) {
 	valid := "http://127.0.0.1:3080/?token=" + helperToken
-	if _, err := parseReadyURL(valid); err != nil {
+	if _, err := parseReadyURL(valid, nil, 0); err != nil {
 		t.Fatalf("valid readiness rejected: %v", err)
 	}
 	for _, candidate := range []string{
@@ -230,9 +230,124 @@ func TestReadyURLMustBeLoopbackAndCarryOneToken(t *testing.T) {
 		valid + "#fragment",
 		valid + "&token=" + helperToken,
 	} {
-		if _, err := parseReadyURL(candidate); err == nil {
+		if _, err := parseReadyURL(candidate, nil, 0); err == nil {
 			t.Fatalf("invalid readiness accepted: %s", candidate)
 		}
+	}
+	if _, err := parseReadyURL(valid, nil, 3081); err == nil {
+		t.Fatal("mismatched loopback port accepted")
+	}
+}
+
+func TestReadyURLWithPublicURL(t *testing.T) {
+	expected, err := normalizePublicURL("https://cell.example.test", "cell.example.test")
+	if err != nil {
+		t.Fatalf("normalizePublicURL: %v", err)
+	}
+	if expected.String() != "https://cell.example.test/" {
+		t.Fatalf("normalized URL = %q", expected.String())
+	}
+	got, err := parseReadyURL("https://cell.example.test/?token="+helperToken, expected, 3080)
+	if err != nil {
+		t.Fatalf("valid public readiness rejected: %v", err)
+	}
+	if got.target.String() != "http://127.0.0.1:3080/" || got.token != helperToken {
+		t.Fatalf("unexpected readiness: %#v", got)
+	}
+	for _, candidate := range []string{
+		"http://cell.example.test/?token=" + helperToken,
+		"https://foreign.example.test/?token=" + helperToken,
+		"https://cell.example.test/ui/?token=" + helperToken,
+		"https://cell.example.test/?token=short",
+	} {
+		if _, err := parseReadyURL(candidate, expected, 3080); err == nil {
+			t.Fatalf("invalid public readiness accepted: %s", candidate)
+		}
+	}
+	for _, bad := range []string{
+		"ftp://cell.example.test/",
+		"https://foreign.example.test/",
+		"https://user@cell.example.test/",
+		"https://cell.example.test/?a=1",
+		"https://cell.example.test/#frag",
+		" https://cell.example.test/",
+	} {
+		if _, err := normalizePublicURL(bad, "cell.example.test"); err == nil {
+			t.Fatalf("invalid public URL accepted: %q", bad)
+		}
+	}
+}
+
+func TestLauncherPublicURLValidation(t *testing.T) {
+	if _, err := Start(Config{
+		DSHCommand:      []string{"true"},
+		PublicAuthority: "cell.example.test",
+		PublicURL:       "https://cell.example.test/",
+	}); err == nil || !strings.Contains(err.Error(), "backend port") {
+		t.Fatalf("expected backend port requirement error, got: %v", err)
+	}
+	if _, err := Start(Config{
+		DSHCommand:      []string{"true"},
+		PublicAuthority: "cell.example.test",
+		PublicURL:       "https://other.example.test/",
+		BackendPort:     3080,
+	}); err == nil || !strings.Contains(err.Error(), "public URL") {
+		t.Fatalf("expected public URL validation error, got: %v", err)
+	}
+	if _, err := Start(Config{
+		DSHCommand:      []string{"true"},
+		PublicAuthority: "cell.example.test",
+		BackendPort:     70000,
+	}); err == nil || !strings.Contains(err.Error(), "backend port") {
+		t.Fatalf("expected backend port range error, got: %v", err)
+	}
+}
+
+func TestLauncherBrokersDSHWithPublicURL(t *testing.T) {
+	probe, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	port := probe.Addr().(*net.TCPAddr).Port
+	_ = probe.Close()
+
+	var logs lockedBuffer
+	instance, err := Start(Config{
+		DSHCommand:      []string{os.Args[0], "-test.run=TestDSHHelperProcess", "--"},
+		Environment:     append(os.Environ(), "GO_WANT_DSH_HELPER=1", "DSH_HELPER_EXPECT_PUBLIC_URL=https://cell.example.test/"),
+		PublicAuthority: "cell.example.test",
+		PublicURL:       "https://cell.example.test",
+		BackendPort:     port,
+		ListenAddress:   "127.0.0.1:0",
+		ReadyTimeout:    5 * time.Second,
+		ShutdownTimeout: 5 * time.Second,
+		LogWriter:       &logs,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		if closeErr := instance.Close(ctx); closeErr != nil {
+			t.Errorf("close: %v", closeErr)
+		}
+	})
+
+	client := &http.Client{CheckRedirect: func(_ *http.Request, _ []*http.Request) error {
+		return http.ErrUseLastResponse
+	}}
+	exchange := request(t, client, http.MethodGet, instance.URL+"/", "", nil)
+	defer func() { _ = exchange.Body.Close() }()
+	if exchange.StatusCode != http.StatusSeeOther {
+		t.Fatalf("exchange status=%d", exchange.StatusCode)
+	}
+	output := logs.String()
+	if !strings.Contains(output, "dsh web: https://cell.example.test/?token=<redacted>") {
+		t.Fatalf("expected redacted public URL announcement in logs, got: %s", output)
+	}
+	if strings.Contains(output, helperToken) {
+		t.Fatal("launch token leaked into logs")
 	}
 }
 
@@ -435,14 +550,26 @@ func TestDSHHelperProcess(t *testing.T) {
 	if expected := os.Getenv("DSH_HELPER_EXPECT_PATCH"); expected != "" && argumentAfter("--patch") != expected {
 		os.Exit(4)
 	}
-	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	publicURL := argumentAfter("--public-url")
+	if expected := os.Getenv("DSH_HELPER_EXPECT_PUBLIC_URL"); expected != "" && publicURL != expected {
+		os.Exit(5)
+	}
+	port := argumentAfter("--port")
+	if port == "" {
+		port = "0"
+	}
+	listener, err := net.Listen("tcp", "127.0.0.1:"+port)
 	if err != nil {
 		os.Exit(2)
 	}
 	server := &http.Server{Handler: helperHandler(authority)}
 	go func() { _ = server.Serve(listener) }()
 	if os.Getenv("DSH_HELPER_NO_READY") != "1" {
-		fmt.Printf("dsh web: http://%s/?token=%s\n", listener.Addr().String(), helperToken)
+		if publicURL != "" {
+			fmt.Printf("dsh web: %s?token=%s\n", publicURL, helperToken)
+		} else {
+			fmt.Printf("dsh web: http://%s/?token=%s\n", listener.Addr().String(), helperToken)
+		}
 	}
 	if os.Getenv("DSH_HELPER_CRASH_AFTER_READY") == "1" {
 		time.Sleep(100 * time.Millisecond)
