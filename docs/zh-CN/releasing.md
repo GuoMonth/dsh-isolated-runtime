@@ -2,7 +2,7 @@
 
 [English](../en/releasing.md) · [文档目录](index.md)
 
-runtime 分发 Linux/amd64 运行镜像和源码版本，并为推荐的 Kubernetes 参考部署提供可选 Connector 归档。参考平台镜像单独安装选定的归档。源码 `VERSION` 选择 runtime 候选版 0.5.0，使用官方 DSH 0.4.0-rc.1，配套平台 0.12.0。[0.5.0-rc.4 测试报告](https://github.com/GuoMonth/dsh-isolated-runtime/releases/download/v0.5.0-rc.4/TESTING.zh-CN.md)记录此前 RC 的精确制品和实测结果。
+runtime 分发 Linux/amd64 运行镜像和源码版本，并为推荐的 Kubernetes 参考部署提供可选 Connector 归档。参考平台镜像单独安装选定的归档。源码 `VERSION` 选择 runtime 候选版 0.6.0-rc.1，使用官方 DSH 0.4.0-rc.1，配套平台 0.13.0-rc.1。[0.5.0-rc.4 测试报告](https://github.com/GuoMonth/dsh-isolated-runtime/releases/download/v0.5.0-rc.4/TESTING.zh-CN.md)记录此前 RC 的精确制品和实测结果。
 
 runtime 版本在 `VERSION` 维护。RC/beta 发行使用 `--prerelease --latest=false`。运行镜像和 Connector 分别记录源码来源；实现未变时，可在比对与联合验收后沿用已有精确 Connector。
 

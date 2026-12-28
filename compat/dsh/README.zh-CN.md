@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-运行镜像安装官方 npm 发行物，对应源码 [a27af8b](https://github.com/deepseek-ai/deepseek-harness/tree/a27af8b2726eccfcbdbffc1c79b5100248bb81bc)。[baseline.json](baseline.json) 记录版本、包完整性、传输和数据路径；已提交的 npm 锁文件固定完整依赖。launcher 的 `/version` 和镜像标签携带同一针。runtime 0.5.0 候选以该版本为目标。已发布的 runtime 0.5.0-rc.3 和平台 0.12.0-rc.2 组合使用 DSH 0.2.2-rc.3。
+运行镜像安装官方 npm 发行物，对应源码 [a27af8b](https://github.com/deepseek-ai/deepseek-harness/tree/a27af8b2726eccfcbdbffc1c79b5100248bb81bc)。[baseline.json](baseline.json) 记录版本、包完整性、传输和数据路径；已提交的 npm 锁文件固定完整依赖。launcher 的 `/version` 和镜像标签携带同一针。runtime 0.6.0-rc.1 候选以该版本为目标。已发布的 runtime 0.5.0-rc.3 和平台 0.12.0-rc.2 组合使用 DSH 0.2.2-rc.3。
 
 ## 复用官方能力
 
